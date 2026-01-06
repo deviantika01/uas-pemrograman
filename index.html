@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LingoQuest: Easy Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1cb0f6;
+            --success: #58cc02;
+            --wrong: #ff4b4b;
+            --bg: #f0f7ff;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: var(--bg);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- PANEL KENDALI (EASY CONFIG) --- */
+        .admin-panel {
+            width: 100%;
+            max-width: 500px;
+            background: #fff;
+            padding: 15px;
+            border-bottom: 3px solid #e5e5e5;
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+        }
+
+        .config-btn {
+            background: #e5e5e5;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .config-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* --- UI GAME --- */
+        .game-container {
+            width: 90%;
+            max-width: 450px;
+            margin-top: 20px;
+        }
+
+        .stat-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 10px 0 #d1d5db;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .mascot {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .word-title {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+
+        .phonetic {
+            color: #888;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        /* BUTTONS & INPUT */
+        .btn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .choice-btn {
+            background: white;
+            border: 2px solid #e5e5e5;
+            border-bottom: 5px solid #e5e5e5;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .choice-btn:active {
+            transform: translateY(3px);
+            border-bottom-width: 2px;
+        }
+
+        .input-text {
+            width: 100%;
+            padding: 15px;
+            border-radius: 15px;
+            border: 2px solid #e5e5e5;
+            font-size: 1.2rem;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .mic-btn {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-size: 2rem;
+            box-shadow: 0 5px 0 #0d8abd;
+            margin: 20px auto;
+            cursor: pointer;
+        }
+
+        .mic-btn.listening {
+            background: var(--wrong);
+            box-shadow: 0 5px 0 #c43232;
+            animation: pulse 1s infinite;
+        }
+
+        /* FOOTER FEEDBACK */
+        .footer {
+            position: fixed;
+            bottom: -150px;
+            left: 0;
+            right: 0;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            font-weight: 700;
+        }
+
+        .footer.show {
+            bottom: 0;
+        }
+
+        .footer.correct {
+            background: #d7ffb8;
+            border-top: 4px solid var(--success);
+        }
+
+        .footer.wrong {
+            background: #ffdfe0;
+            border-top: 4px solid var(--wrong);
+        }
+
+        .next-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="admin-panel">
+        <select id="lang-set" onchange="resetGame()" class="config-btn">
+            <option value="en-US">🇺🇸 Inggris</option>
+            <option value="ja-JP">🇯🇵 Jepang</option>
+            <option value="ko-KR">🇰🇷 Korea</option>
+            <option value="fr-FR">🇫🇷 Prancis</option>
+            <option value="ar-SA">🇸🇦 Arab</option>
+        </select>
+        <select id="difficulty-set" onchange="resetGame()" class="config-btn">
+            <option value="easy">Level: Mudah</option>
+            <option value="hard">Level: Sulit</option>
+        </select>
+        <button class="config-btn" onclick="toggleMascot()">🦉 Ganti Teman</button>
+    </div>
+
+    <div class="game-container">
+        <div class="stat-bar">
+            <span>❤️ <span id="hp">3</span></span>
+            <span style="color: var(--primary);">💎 <span id="xp">0</span></span>
+            <span>🔥 <span id="streak">0</span></span>
+        </div>
+
+        <div class="card" id="game-card">
+        </div>
+    </div>
+
+    <div id="footer" class="footer">
+        <div id="status-msg"></div>
+        <button class="next-btn" onclick="nextAction()">LANJUT</button>
+    </div>
+
+    <script>
+        // DATA KATA (Bisa ditambah dengan mudah di sini)
+        const db = [
+            { word: "Apple", id: "Apel", read: "Ah-puhl", options: ["Apel", "Jeruk", "Mangga", "Buku"] },
+            { word: "Water", id: "Air", read: "Wah-ter", options: ["Air", "Api", "Batu", "Angin"] },
+            { word: "Friend", id: "Teman", read: "Frend", options: ["Teman", "Musuh", "Keluarga", "Guru"] }
+        ];
+
+        let state = { xp: 0, hp: 3, streak: 0, step: 0, current: null, mascot: "🦉" };
+
+        function resetGame() {
+            state.step = 0;
+            loadStage();
+        }
+
+        function toggleMascot() {
+            const icons = ["🦉", "🐱", "🦊", "🦁", "🤖"];
+            state.mascot = icons[(icons.indexOf(state.mascot) + 1) % icons.length];
+            loadStage();
+        }
+
+        function loadStage() {
+            if (state.step === 0) { // TAHAP 1: KATA BARU
+                state.current = db[Math.floor(Math.random() * db.length)];
+                renderInfo();
+            } else if (state.step === 1) { renderMatch(); }
+            else if (state.step === 2) { renderTranslate(); }
+            else if (state.step === 3) { renderSpeak(); }
+        }
+
+        // --- RENDER MODES ---
+        function renderInfo() {
+            document.getElementById('game-card').innerHTML = `
+                <div class="mascot">${state.mascot}</div>
+                <div style="color:#aaa; font-weight:700">PELAJARI</div>
+                <div class="word-title">${state.current.word}</div>
+                <div class="phonetic">Dibaca: ${state.current.read}</div>
+                <button class="next-btn" onclick="state.step++; loadStage()">SIAP!</button>
+            `;
+        }
+
+        function renderMatch() {
+            document.getElementById('game-card').innerHTML = `
+                <div class="mascot">${state.mascot}</div>
+                <div style="color:#aaa; font-weight:700">PASANGKAN</div>
+                <div class="word-title">${state.current.word}</div>
+                <div class="btn-grid">
+                    ${state.current.options.map(o => `<button class="choice-btn" onclick="checkMatch('${o}')">${o}</button>`).join('')}
+                </div>
+            `;
+        }
+
+        function renderTranslate() {
+            document.getElementById('game-card').innerHTML = `
+                <div class="mascot">🤔</div>
+                <div style="color:#aaa; font-weight:700">TERJEMAHKAN</div>
+                <div class="word-title">${state.current.word}</div>
+                <input type="text" id="ans-input" class="input-text" placeholder="Ketik jawabannya...">
+                <button class="next-btn" style="margin-top:20px" onclick="checkTranslate()">CEK</button>
+            `;
+        }
+
+        function renderSpeak() {
+            document.getElementById('game-card').innerHTML = `
+                <div class="mascot">🗣️</div>
+                <div style="color:#aaa; font-weight:700">UCAPKAN</div>
+                <div class="word-title">${state.current.word}</div>
+                <div class="phonetic">Klik Mic dan Bicara</div>
+                <button id="mic" class="mic-btn" onmousedown="startMic()" onmouseup="stopMic()">🎤</button>
+            `;
+        }
+
+        // --- LOGIC ---
+        function checkMatch(val) { if (val === state.current.id) success(); else fail(); }
+        function checkTranslate() { if (document.getElementById('ans-input').value.toLowerCase() === state.current.id.toLowerCase()) success(); else fail(); }
+
+        function success() {
+            state.xp += 10; state.streak++;
+            showFeedback(true, "🎉 Hebat! Kamu benar.");
+        }
+
+        function fail() {
+            state.hp--; state.streak = 0;
+            showFeedback(false, `❌ Ups! Jawabannya: ${state.current.id}`);
+            if (state.hp <= 0) { alert("Game Over!"); state.hp = 3; state.xp = 0; }
+        }
+
+        function showFeedback(isCorrect, msg) {
+            const f = document.getElementById('footer');
+            f.className = `footer show ${isCorrect ? 'correct' : 'wrong'}`;
+            document.getElementById('status-msg').innerText = msg;
+            updateUI();
+        }
+
+        function nextAction() {
+            document.getElementById('footer').className = "footer";
+            state.step = (state.step + 1) % 4;
+            loadStage();
+        }
+
+        function updateUI() {
+            document.getElementById('hp').innerText = state.hp;
+            document.getElementById('xp').innerText = state.xp;
+            document.getElementById('streak').innerText = state.streak;
+        }
+
+        // VOICE
+        const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (Rec) {
+            const micRec = new Rec();
+            function startMic() {
+                micRec.lang = document.getElementById('lang-set').value;
+                micRec.start();
+                document.getElementById('mic').classList.add('listening');
+            }
+            function stopMic() {
+                micRec.stop();
+                document.getElementById('mic').classList.remove('listening');
+            }
+            micRec.onresult = (e) => {
+                if (e.results[0][0].transcript.toLowerCase().includes(state.current.word.toLowerCase())) success(); else fail();
+            }
+        }
+
+        // Start
+        loadStage();
+    </script>
+</body>
+
+</html>
